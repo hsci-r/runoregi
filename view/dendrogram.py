@@ -199,10 +199,15 @@ def render(**kwargs):
         elif args.source == 'collector':
             title = get_collector_data(db, args.id).name
 
-    d = sim_to_dist(make_sim_mtx(poems))
-    clust = scipy.cluster.hierarchy.linkage(d, method=args.method)
-    ll = scipy.cluster.hierarchy.leaves_list(clust)
-    dd = transform_vert(clust, len(poems), list(poems))
+    if len(poems) < 2:
+        # A lone poem is a leaf with no branches to link.
+        ll = list(range(len(poems)))
+        dd = []
+    else:
+        d = sim_to_dist(make_sim_mtx(poems))
+        clust = scipy.cluster.hierarchy.linkage(d, method=args.method)
+        ll = scipy.cluster.hierarchy.leaves_list(clust)
+        dd = transform_vert(clust, len(poems), list(poems))
     type_styles = {}
     for p in poems:
         for t in poems[p].type_ids + poems[p].minor_type_ids:
